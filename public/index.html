@@ -1262,7 +1262,7 @@ function motorAnalisisHTML(markdown,ctx){
     const BAD=/\b(stakes?|unidad(?:es)?|bankroll|tickets?|apuest\w*|apostar\w*|momios?|cuotas?|parlays?|combinad[oa]s?|casas? de apuestas)\b/i;
     h=h.split('\n').map(l=>{
       if(l.trim().startsWith('|')) return BAD.test(l)?'':l; // filas de tabla
-      return l.split(/(?<=[.!?])\s+/).filter(x=>!BAD.test(x)).join(' ');
+      return l.replace(/^\s*>\s?/,'').split(/(?<=[.!?])(?<!\bvs\.)(?<!\bVs\.)(?<!\betc\.)(?<!\bJ\.)\s+/).filter(x=>!BAD.test(x)).join(' ');
     }).join('\n').replace(/\n{3,}/g,'\n\n');
     // vocabulario neutral de estadística (solo app)
     // quita paréntesis que repiten el mercado en jerga: "(Over 2.5)", "(BTTS)", "(Doble oportunidad 1X)"
@@ -1270,7 +1270,9 @@ function motorAnalisisHTML(markdown,ctx){
        .replace(/\s*\(BTTS[^)]*\)/gi,'')
        .replace(/\s*\(Doble oportunidad\s*(?:1X|X2|12)\)/gi,'');
     // frases con artículo que quedarían mal al cambiar la jerga
-    h=h.replace(/\bel BTTS\b/gi,'los goles de ambos equipos').replace(/\bal BTTS\b/gi,'a los goles de ambos equipos').replace(/\bdel BTTS\b/gi,'de los goles de ambos equipos')
+    h=h.replace(/\b(el|al|del) BTTS\b/gi,'$1 escenario de que ambos equipos anoten')
+       .replace(/\b(el|al|del) Over\s+(\d+(?:[.,]\d+)?)/gi,'$1 escenario de más de $2')
+       .replace(/\b(el|al|del) Under\s+(\d+(?:[.,]\d+)?)/gi,'$1 escenario de menos de $2')
        .replace(/\b(el|al|del) Over\b/gi,'$1 escenario alto')
        .replace(/\b(el|al|del) Under\b/gi,'$1 escenario bajo');
     h=h.replace(/\bDoble oportunidad\s*\(?1X\)?/gi,'Local gana o empata')
