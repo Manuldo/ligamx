@@ -1254,6 +1254,15 @@ function motorAnalisisHTML(markdown,ctx){
     (m,merc,conf,razon)=>`**PICK:** ${merc.replace(/\*\*/g,'').trim()} · **Confianza:** ${conf}%\n${razon.replace(/\n>\s*/g,' ').replace(/\*\*/g,'').trim()}\n`
   );
   let h=String(markdown).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  // App de iPhone (Apple): el análisis no incluye recomendaciones de monto, tickets
+  // ni lenguaje de apuesta. En la web se muestra completo.
+  if(IS_APP){
+    const BAD=/\b(stakes?|unidad(?:es)?|bankroll|tickets?|apuest\w*|apostar\w*|momios?|cuotas?|parlays?|combinad[oa]s?|casas? de apuestas)\b/i;
+    h=h.split('\n').map(l=>{
+      if(l.trim().startsWith('|')) return BAD.test(l)?'':l; // filas de tabla
+      return l.split(/(?<=[.!?])\s+/).filter(x=>!BAD.test(x)).join(' ');
+    }).join('\n').replace(/\n{3,}/g,'\n\n');
+  }
   // convierte los PICK con confianza en tarjetas con barra
   function picks(txt){
     return txt.replace(/\*\*PICK:\*\*\s*(.+?)\s*·\s*\*\*Confianza:\*\*\s*(\d+)%?\s*\n?([^\n]*)/g,
