@@ -1163,6 +1163,7 @@ function fechaMX(d){
 const hoyMX=()=>fechaMX(new Date());
 const pct=n=>(Number(n)*100).toFixed(1)+"%";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const posEs=p=>({Attacker:"Delantero",Forward:"Delantero",Midfielder:"Mediocampista",Defender:"Defensa",Goalkeeper:"Portero"}[p]||p||"");
 const H=()=>{const h={"Content-Type":"application/json"};if(token)h.Authorization="Bearer "+token;return h;};
 // Detecta sesión expirada de forma global: si el servidor responde 401 con
 // token inválido, avisa una sola vez y manda a entrar de nuevo (sin atorar).
@@ -1256,6 +1257,7 @@ function motorAnalisisHTML(markdown,ctx){
   let h=String(markdown).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   // App de iPhone (Apple): el análisis no incluye recomendaciones de monto, tickets
   // ni lenguaje de apuesta. En la web se muestra completo.
+  h=h.replace(/^\s*-{3,}\s*$/gm,'');
   if(IS_APP){
     const BAD=/\b(stakes?|unidad(?:es)?|bankroll|tickets?|apuest\w*|apostar\w*|momios?|cuotas?|parlays?|combinad[oa]s?|casas? de apuestas)\b/i;
     h=h.split('\n').map(l=>{
@@ -1263,6 +1265,10 @@ function motorAnalisisHTML(markdown,ctx){
       return l.split(/(?<=[.!?])\s+/).filter(x=>!BAD.test(x)).join(' ');
     }).join('\n').replace(/\n{3,}/g,'\n\n');
     // vocabulario neutral de estadística (solo app)
+    // quita paréntesis que repiten el mercado en jerga: "(Over 2.5)", "(BTTS)", "(Doble oportunidad 1X)"
+    h=h.replace(/\s*\((?:Over|Under)\s*\d+(?:[.,]\d+)?\)/gi,'')
+       .replace(/\s*\(BTTS\)/gi,'')
+       .replace(/\s*\(Doble oportunidad\s*(?:1X|X2|12)\)/gi,'');
     h=h.replace(/\bDoble oportunidad\s*\(?1X\)?/gi,'Local gana o empata')
        .replace(/\bDoble oportunidad\s*\(?X2\)?/gi,'Visitante gana o empata')
        .replace(/\bDoble oportunidad\s*\(?12\)?/gi,'Gana alguno (sin empate)')
@@ -1728,7 +1734,7 @@ async function viewHome(){
       ${banner}
       <div class="hm-sports">
         ${sp("soccer","Fútbol","Liga MX, Champions, Premier y más","ligamx")}
-        ${sp("nfl","NFL","Picks semana a semana","nfl")}
+        ${sp("nfl","NFL",IS_APP?"Análisis semana a semana":"Picks semana a semana","nfl")}
         ${sp("nba","NBA","Puntos, rebotes y asistencias","nba")}
         ${sp("mlb","MLB","Jonrones, ERA y más","mlb")}
       </div>
@@ -2780,7 +2786,7 @@ async function viewJugadores(){
     ${l.length?l.map(j=>`<div class="prow">
       ${face(j.nombre,j.equipo)}
       <div class="pinfo"><b>${esc(j.nombre)}</b>
-        <span>${esc(j.equipo)} · ${esc(j.posicion)}${j.partidos?` · ${j.partidos} PJ`:""}</span></div>
+        <span>${esc(j.equipo)} · ${esc(posEs(j.posicion))}${j.partidos?` · ${j.partidos} PJ`:""}</span></div>
       <div class="pstat"><div class="v mono">${j.rating?j.rating.toFixed(2):"—"}</div>
         <div class="k">Rating${j.bench?bTag(j.bench.rating):""}</div></div>
       <div class="pstat"><div class="v mono">${j.goles}</div><div class="k">Goles</div></div>
@@ -3086,7 +3092,7 @@ function _statCol(titulo,items,unidad){
     <div class="sg-team">${crest(titulo)}<span>${esc(titulo)}</span></div>
     ${items&&items.length?items.map((x,i)=>`<div class="sg-r">
       <div class="sg-n mono">${i+1}</div>
-      <div class="sg-nm"><b>${esc(x.nombre)}</b><span>${esc(x.posicion||"")}</span></div>
+      <div class="sg-nm"><b>${esc(x.nombre)}</b><span>${esc(posEs(x.posicion))}</span></div>
       <div class="sg-v mono">${x.valor}<small>${unidad||""}</small></div>
       <i class="sg-bar" style="width:${Math.max(6,Math.round((parseFloat(x.valor)||0)/max*100))}%"></i></div>`).join("")
       :`<div class="sg-empty">Sin datos todavía</div>`}
@@ -3171,7 +3177,7 @@ function _propsEquipo(bloque){
   props.forEach(p=>{(porJugador[p.jugador]=porJugador[p.jugador]||[]).push(p);});
   return Object.entries(porJugador).map(([jugador,filas])=>`
     <div style="margin-bottom:12px;padding:10px 12px;background:var(--surface2);border-radius:10px">
-      <div style="font-weight:700;font-size:13px;margin-bottom:2px">${esc(jugador)} <span style="color:var(--dim2);font-weight:400;font-size:11px">${esc(filas[0].posicion||"")}</span></div>
+      <div style="font-weight:700;font-size:13px;margin-bottom:2px">${esc(jugador)} <span style="color:var(--dim2);font-weight:400;font-size:11px">${esc(posEs(filas[0].posicion))}</span></div>
       ${filas.map(f=>_propRow(f)).join("")}
     </div>`).join("");
 }
@@ -3202,7 +3208,7 @@ function alineacionesHTML(d,local,visitante,id){
       ${(eq.titulares||[]).length?(eq.titulares||[]).map((j,i)=>`
         <div class="ali-p"><span class="ali-num mono">${esc(String(j.numero||j.dorsal||(i+1)))}</span>
         &nbsp;<span class="ali-name">${esc(j.nombre||j.name||j)}</span>
-        ${j.posicion?`&nbsp;<span class="ali-pos">${esc(j.posicion)}</span>`:""}</div>`).join("")
+        ${j.posicion?`&nbsp;<span class="ali-pos">${esc(posEs(j.posicion))}</span>`:""}</div>`).join("")
         :`<div class="ali-empty">Sin confirmar aún</div>`}
     </div>`;
   return `<div class="ali-h-wrap"><span class="card-t">Alineaciones</span>
