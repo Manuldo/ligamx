@@ -1262,6 +1262,15 @@ function motorAnalisisHTML(markdown,ctx){
       if(l.trim().startsWith('|')) return BAD.test(l)?'':l; // filas de tabla
       return l.split(/(?<=[.!?])\s+/).filter(x=>!BAD.test(x)).join(' ');
     }).join('\n').replace(/\n{3,}/g,'\n\n');
+    // vocabulario neutral de estadística (solo app)
+    h=h.replace(/\bDoble oportunidad\s*\(?1X\)?/gi,'Local gana o empata')
+       .replace(/\bDoble oportunidad\s*\(?X2\)?/gi,'Visitante gana o empata')
+       .replace(/\bDoble oportunidad\s*\(?12\)?/gi,'Gana alguno (sin empate)')
+       .replace(/\bBTTS\b/g,'Ambos equipos anotan')
+       .replace(/\bOver\s+(\d+(?:[.,]\d+)?)/gi,'Más de $1')
+       .replace(/\bUnder\s+(\d+(?:[.,]\d+)?)/gi,'Menos de $1')
+       .replace(/\bpicks\b/gi,m=>m[0]==='P'?'Escenarios':'escenarios')
+       .replace(/\bpick\b/gi,m=>m[0]==='P'?'Escenario':'escenario');
   }
   // convierte los PICK con confianza en tarjetas con barra
   function picks(txt){
