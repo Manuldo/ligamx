@@ -1267,7 +1267,7 @@ function motorAnalisisHTML(markdown,ctx){
     // vocabulario neutral de estadística (solo app)
     // quita paréntesis que repiten el mercado en jerga: "(Over 2.5)", "(BTTS)", "(Doble oportunidad 1X)"
     h=h.replace(/\s*\((?:Over|Under)\s*\d+(?:[.,]\d+)?\)/gi,'')
-       .replace(/\s*\(BTTS\)/gi,'')
+       .replace(/\s*\(BTTS[^)]*\)/gi,'')
        .replace(/\s*\(Doble oportunidad\s*(?:1X|X2|12)\)/gi,'');
     h=h.replace(/\bDoble oportunidad\s*\(?1X\)?/gi,'Local gana o empata')
        .replace(/\bDoble oportunidad\s*\(?X2\)?/gi,'Visitante gana o empata')
@@ -1275,8 +1275,14 @@ function motorAnalisisHTML(markdown,ctx){
        .replace(/\bBTTS\b/g,'Ambos equipos anotan')
        .replace(/\bOver\s+(\d+(?:[.,]\d+)?)/gi,'Más de $1')
        .replace(/\bUnder\s+(\d+(?:[.,]\d+)?)/gi,'Menos de $1')
+       .replace(/\(BTTS[^)]*\)/gi,'');
+    // "pick" -> "escenario" SIN tocar la marca **PICK:** (arma las tarjetas) ni los encabezados (##)
+    h=h.split('\n').map(l=>/^\s*#{1,6}\s/.test(l)?l:l
+       .replace(/\*\*PICK:\*\*/g,'\u0001')
        .replace(/\bpicks\b/gi,m=>m[0]==='P'?'Escenarios':'escenarios')
-       .replace(/\bpick\b/gi,m=>m[0]==='P'?'Escenario':'escenario');
+       .replace(/\bpick\b/gi,m=>m[0]==='P'?'Escenario':'escenario')
+       .replace(/\u0001/g,'**PICK:**')).join('\n');
+    h=h.replace(/(Ambos equipos anotan)\s*\((?:Ambos[^)]*)\)/gi,'$1');
   }
   // convierte los PICK con confianza en tarjetas con barra
   function picks(txt){
