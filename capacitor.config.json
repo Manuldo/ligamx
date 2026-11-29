@@ -1,0 +1,18 @@
+{
+  "appId": "mx.pickazo.app",
+  "appName": "Pickazo MX",
+  "webDir": "www-app",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0D0F12"
+  },
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
+    }
+  }
+}

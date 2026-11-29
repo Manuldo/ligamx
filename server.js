@@ -17,6 +17,7 @@ import pickRoutes from "./routes/picks.js";
 import adminRoutes from "./routes/admin.js";
 import adminProRoutes from "./routes/admin-pro.js";
 import paymentRoutes from "./routes/payments.js";
+import iapRoutes from "./routes/iap.js";
 import parlayRoutes from "./routes/parlays.js";
 import trackRoutes from "./routes/track.js";
 import matchRoutes from "./routes/matches.js";
@@ -25,6 +26,8 @@ import recordRoutes from "./routes/record.js";
 import leagueRoutes from "./routes/league.js";
 import motorRoutes from "./routes/motor.js";
 import newsRoutes from "./routes/news.js";
+import pushRoutes from "./routes/push.js";
+import { iniciarRecordatorios } from "./lib/recordatorios.js";
 import { motorVivo } from "./lib/motor.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -95,6 +98,8 @@ app.use(cors({
     if (!isProduction && /^http:\/\/localhost:\d+$/.test(normalized)) {
       return callback(null, true);
     }
+    // La app de iPhone empaqueta la interfaz y llama a la API desde estos orígenes.
+    if (normalized === "capacitor://localhost" || normalized === "ionic://localhost") return callback(null, true);
     return callback(null, allowedOrigins.includes(normalized));
   },
   methods: ["GET", "POST", "OPTIONS"],
@@ -130,6 +135,7 @@ app.use("/api/picks", pickRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/admin", adminProRoutes);
 app.use("/api/payments", paymentRoutes);
+app.use("/api/iap", iapRoutes);
 app.use("/api/parlays", parlayRoutes);
 app.use("/api/track", trackRoutes);
 app.use("/api/matches", matchRoutes);
@@ -138,6 +144,7 @@ app.use("/api/record", recordRoutes);
 app.use("/api/league", leagueRoutes);
 app.use("/api/motor", motorRoutes);
 app.use("/api/news", newsRoutes);
+app.use("/api/push", pushRoutes);
 
 app.use(express.static(path.join(__dirname, "public"), {
   etag: true,
@@ -185,4 +192,5 @@ process.on("uncaughtException", (err) => {
 const PORT = Number(process.env.PORT || 3000);
 connectDB().then(() => {
   app.listen(PORT, () => console.log(`Servidor en puerto ${PORT}`));
+  iniciarRecordatorios();
 });
