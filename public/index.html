@@ -1270,7 +1270,7 @@ function motorAnalisisHTML(markdown,ctx){
        .replace(/\s*\(BTTS[^)]*\)/gi,'')
        .replace(/\s*\(Doble oportunidad\s*(?:1X|X2|12)\)/gi,'');
     // frases con artículo que quedarían mal al cambiar la jerga
-    h=h.replace(/\b(el|al|del) BTTS\b/gi,'$1 los goles de ambos equipos')
+    h=h.replace(/\bel BTTS\b/gi,'los goles de ambos equipos').replace(/\bal BTTS\b/gi,'a los goles de ambos equipos').replace(/\bdel BTTS\b/gi,'de los goles de ambos equipos')
        .replace(/\b(el|al|del) Over\b/gi,'$1 escenario alto')
        .replace(/\b(el|al|del) Under\b/gi,'$1 escenario bajo');
     h=h.replace(/\bDoble oportunidad\s*\(?1X\)?/gi,'Local gana o empata')
