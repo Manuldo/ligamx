@@ -1261,10 +1261,12 @@ function motorAnalisisHTML(markdown,ctx){
   if(IS_APP){
     const BAD=/\b(stakes?|unidad(?:es)?|bankroll|tickets?|apuest\w*|apostar\w*|momios?|cuotas?|parlays?|combinad[oa]s?|casas? de apuestas)\b/i;
     h=h.split('\n').map(l=>{
+      if(/^\s*(?:>|&gt;)/.test(l)) return ''; // notas tipo cita ("> ⚠️ Nota…")
       if(l.trim().startsWith('|')) return BAD.test(l)?'':l; // filas de tabla
-      return l.replace(/^\s*>\s?/,'').split(/(?<=[.!?])(?<!\bvs\.)(?<!\bVs\.)(?<!\betc\.)(?<!\bJ\.)\s+/).filter(x=>!BAD.test(x)).join(' ');
+      return l.split(/(?<=[.!?])(?<!\bvs\.)(?<!\bVs\.)(?<!\betc\.)(?<!\bJ\.)\s+/).filter(x=>!BAD.test(x)).join(' ');
     }).join('\n').replace(/\n{3,}/g,'\n\n');
     // vocabulario neutral de estadística (solo app)
+    h=h.replace(/\s*\(\s*1X2\s*[—–-]\s*[^)]*\)/gi,'').replace(/\b1X2\b/g,'Resultado final');
     // quita paréntesis que repiten el mercado en jerga: "(Over 2.5)", "(BTTS)", "(Doble oportunidad 1X)"
     h=h.replace(/\s*\((?:Over|Under)\s*\d+(?:[.,]\d+)?\)/gi,'')
        .replace(/\s*\(BTTS[^)]*\)/gi,'')
