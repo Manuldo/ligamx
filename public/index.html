@@ -1266,7 +1266,10 @@ function motorAnalisisHTML(markdown,ctx){
       return l.split(/(?<=[.!?])(?<!\bvs\.)(?<!\bVs\.)(?<!\betc\.)(?<!\bJ\.)\s+/).filter(x=>!BAD.test(x)).join(' ');
     }).join('\n').replace(/\n{3,}/g,'\n\n');
     // vocabulario neutral de estadística (solo app)
-    h=h.replace(/\s*\(\s*1X2\s*[—–-]\s*[^)]*\)/gi,'').replace(/\b1X2\b/g,'Resultado final');
+    h=h.replace(/\s*\(\s*1X2\b[^)]*\)/gi,'').replace(/\b1X2\b/g,'Resultado final');
+    // más jerga: mercado / combinación
+    h=h.replace(/\bmercados\b/gi,m=>m[0]==='M'?'Escenarios':'escenarios').replace(/\bmercado\b/gi,m=>m[0]==='M'?'Escenario':'escenario')
+       .replace(/\bcombinaci[oó]n(es)?\b/gi,(m,pl)=>(m[0]==='C'?'Lectura':'lectura')+(pl?'s':''));
     // quita paréntesis que repiten el mercado en jerga: "(Over 2.5)", "(BTTS)", "(Doble oportunidad 1X)"
     h=h.replace(/\s*\((?:Over|Under)\s*\d+(?:[.,]\d+)?\)/gi,'')
        .replace(/\s*\(BTTS[^)]*\)/gi,'')
